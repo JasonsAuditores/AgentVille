@@ -1,47 +1,42 @@
 # AgentVille
 
-一个在本机运行的 3D AI 团队办公室。成员主动提交工作摘要，办公室展示工位、团队关系、历史任务和休息活动。首次启动使用虚构的演示团队。
+把你的 AI 团队放进一间 3D 办公室。看谁在工作，点开成员查看任务记录，也可以让成员自主选择休息活动。
 
-A local 3D office for AI teams. View active desks, delegation, task history and breaks. A fictional demo runs until the first local report arrives.
+## [下载 AgentVille for Mac ↓](https://github.com/JasonsAuditores/AgentVille/releases/latest/download/AgentVille-macOS-arm64.zip)
 
-## 快速开始
+**Apple 芯片（M 系列）· macOS 13 或以上**　[查看版本和下载说明](https://github.com/JasonsAuditores/AgentVille/releases/latest)
 
-下载项目源码并解压。Mac 已安装 Python 3.10 或以上版本时，可双击 **Start AgentVille.command** 打开办公室。退出时在启动窗口按 Control-C。
+1. 下载上面的 **AgentVille-macOS-arm64.zip**，双击解压，把 **AgentVille** 拖进“应用程序”。
+2. 双击打开。你会先看到一支虚构的演示团队。无需安装 Python 或打开终端。
+3. 点击右上角 **连接 AI**，填公司名称。Logo 和 CEO 姓名都可留空。
 
-使用 macOS 或 Linux 和 Python 3.10 以上版本，在项目根目录运行以下命令。
+这是本地签名的预览版，尚未经过 Apple 公证。首次打开时 macOS 可能拦截。请遵循设备的安全要求，不要关闭系统保护。当前安装包不适用于 Intel Mac 或 Windows。
 
-```sh
-python3 office.py
-```
+## 让 AI 帮你接入
 
-打开 [本机办公室](http://127.0.0.1:8765/)，选择 **连接 AI**。只需公司名称。Logo 和 CEO 姓名可选。页面提供中文和英文，设置保存在本机。
+可以直接把这句话发给有权操作你电脑的 AI。
 
-| 接入方式 | 使用方法 |
-| --- | --- |
-| 通用提示词 | 复制提示词，发送给有权限在同一台电脑运行命令的 AI。为每名成员分配独立、稳定的编号。 |
-| Codex 桌面版接入 | 在 Mac 应用中选择 Codex，选择目标项目，确认添加汇报约定。在该项目新开对话。 |
-| Codex 浏览器版接入 | 在目标项目目录打开终端，运行页面生成的命令。需要撤销时使用移除命令。 |
+> 请阅读 https://github.com/JasonsAuditores/AgentVille ，按 AI_SETUP.md 安装并打开 Mac 应用，接入你和实际参与的团队成员，验证谁已成功接入，再告诉我结果。
 
-Codex 接入会在所选项目的 AGENTS.md 中增删一段说明，保留用户已有文字。使用环境变量定位本机工具，避免在共享说明中写入个人目录名。操作前请先检查选定的文件夹。仅有网页聊天权限的 AI 无法直接向这台电脑报告。详情见 [接入说明](docs/接入.md)。
+**给 AI 助手的入口 — [AI_SETUP.md](AI_SETUP.md)**。优先使用已安装的应用或上面的 Mac 下载包。
 
-## 显示与隐私
+如果想自己设置，在“连接 AI”里任选一种方式。
 
-- 首次接到汇报后自动切换为实际团队。仅接收主动提交的摘要，不读取聊天记录、账户和凭证。没有单独的云服务或密钥。
-- 页面每五秒核对一次。工作超过 30 分钟没有继续上报时显示待确认。状态依赖报告者，不能据此验证身份、质量或真实工时。
-- 每人使用固定编号。任务编号相同的汇报归为同一项任务，注意避免不同项目重名。休息方式由参与者自选。游戏分数仅为模拟，保存在当前浏览器或桌面窗口的本地存储中。
-- 公司设置和汇报保存在用户独立的 AgentVille 目录。读取最近 4 MiB 的报告，每人每项任务最多显示最近 60 条事件。长时间使用请按需归档。程序只在本机监听，能访问同一电脑本地端口的进程可能看到摘要。请勿提交敏感信息。
-- 不需要使用时退出 Mac 应用，或在终端按 Control-C 停止服务。
+- **通用提示词**　点“复制提示词”，发给能在这台电脑上执行操作的 AI。只有在线聊天权限的助手无法直接更新本机办公室。
+- **Codex**　选择项目并确认接入，然后在该项目新开一次对话。应用只在项目说明中添加一段可移除的汇报约定，也可在同一页面移除。
 
-## Mac 构建
+收到第一条真实汇报后，演示团队会自动隐藏。成员需要各自汇报，办公室不会扫描对话寻找成员。状态只代表最近一次上报，不能据此判断真实工时或工作质量。
 
-安装 Xcode 命令行工具和 PyInstaller 6 后运行 `bash mac/build.sh`。输出为 `dist/AgentVille.app`，支持 macOS 13 或更高版本，使用本机架构和本地签名。请在启用接入前把应用放到固定位置。桌面端使用本机端口 18765。
+## 隐私
 
-## Quick start
+办公室在本机运行，使用独立的本地记录。无需提供密钥。请只上报可展示的简短摘要，避免任何私密信息。可访问这台电脑本地端口的进程可能看到摘要。模拟游戏成绩只保存在当前设备，不影响工作安排。
 
-On macOS or Linux with Python 3.10+, run `python3 office.py`, open [the local office](http://127.0.0.1:8765/setup), choose English and save. Only a company name is needed. Choose a universal prompt for an AI with local command access, or enable Codex instructions in a specific project and start a fresh chat. Use the removal option to undo that change. Reports are voluntary and unverified. Keep secrets out of summaries. Only use on a trusted local machine.
+## English
 
-## Checks and third-party code
+[Download for Apple silicon Macs](https://github.com/JasonsAuditores/AgentVille/releases/latest/download/AgentVille-macOS-arm64.zip) running macOS 13 or later. Unzip, drag AgentVille to Applications, then open it. No terminal or Python installation is required. This preview is locally signed and not notarized by Apple. macOS may block it.
 
-Run `python3 -B -m unittest discover -s tests` in the project root. Tests use temporary data. The bundled Three.js modules retain their [MIT license](web/vendor/LICENSE).
+Choose English, then **Connect AI**. Only a company name is required. Copy the universal prompt for an assistant with local access, or choose a Codex project and start a new chat there. Demo data disappears after the first local report. [Instructions for AI assistants](AI_SETUP.md).
 
-AgentVille is available under the [MIT License](LICENSE). The bundled library carries its own copyright notice.
+## 开发与许可
+
+[源码运行与构建](docs/开发.md) · [详细接入说明](docs/接入.md) · [MIT 许可](LICENSE) · [Three.js 许可](web/vendor/LICENSE)
