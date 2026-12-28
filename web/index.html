@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AgentVille</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<div class="brand"><img id="logo" alt="" hidden><b id="company"></b><span>虚拟办公室</span><em id="demo" hidden>演示模式</em></div>
+<div class="source"><button id="language" lang="en">English</button><button id="directory" aria-haspopup="dialog">团队名册</button><a id="setup" href="/setup">连接 AI</a><span id="stamp"></span><button id="sync" title="立即核对在岗人员" aria-label="重新核对"></button><button id="help" title="数据说明" aria-label="数据说明"></button></div>
+</header>
+<div class="tasknav">
+<div class="pick"><label for="taskChoice">工作记录</label><select id="taskChoice" aria-label="选择任务"></select><button id="follow" title="优先跟随正在进行的最新任务">跟随最新</button></div>
+<div id="counts" aria-live="polite"></div>
+</div>
+<main>
+<div id="warning" role="status" hidden></div>
+<section id="room">
+<div class="bar">
+<div class="tabs"><button id="three">3D 办公室</button><button id="suite">CEO 办公室</button><button id="org">组织架构</button><button id="list">成员列表</button></div>
+<div class="options"><label id="qualityBox"><select id="quality" aria-label="画面质量"><option value="15">节能 · 仅走动</option><option selected value="30">均衡 · 30 FPS</option><option value="60">精细 · 60 FPS</option></select></label><button id="expand" title="展开视图" aria-label="展开视图"></button></div>
+</div>
+<div id="scores" hidden>
+<div id="game0"><strong></strong><span></span><b></b></div>
+<div id="game1"><strong></strong><span></span><b></b></div>
+<div class="gameTools"><button id="rewards"></button><button id="gameStats"></button></div>
+</div>
+<div id="stage"><div id="labels"></div><div id="noSeats" hidden></div></div>
+<div id="orgPanel" hidden>
+<div id="orgBar"><div role="group" aria-label="组织架构分组方式"><button id="byTeam" aria-pressed="true">按团队</button><button id="byManager" aria-pressed="false">派工关系</button></div><span id="teamCount"></span></div>
+<div id="chart" role="region" aria-label="按团队查看成员" hidden></div></div>
+<div id="table" hidden></div>
+<div class="bottom" id="controls">
+<button id="offDesk" hidden></button>
+<div class="camera"><button id="deskView" title="工位近景" aria-pressed="false">工位近景</button><button id="pantry" title="茶水间" aria-pressed="false">茶水间</button><button id="games" title="游戏室" aria-pressed="false">游戏室</button><button id="gym" title="健身房" aria-pressed="false">健身房</button><button id="cafe" title="餐厅">餐厅</button><button id="pool" title="桌球馆">桌球馆</button><button id="lounge" title="阅读客厅">阅读客厅</button><button id="eyes" title="隐藏名牌"></button><i></i><button id="left" title="向左旋转"></button><button id="right" title="向右旋转"></button><i></i><button id="minus" title="缩小"></button><button id="plus" title="放大"></button><button id="home" title="重置视角"></button></div></div>
+<div class="foot"><div id="legend" aria-live="polite"></div><button id="records">离岗记录</button></div>
+</section>
+<aside>
+<section id="historyPanel" hidden>
+<div class="heading"><h2>工作记录</h2><small><span id="historyLabel"></span> · <span id="historySize"></span></small></div>
+<div id="participationKey" hidden><i aria-hidden="true"></i><span>参与本任务</span><small id="presentCount"></small></div>
+<select id="recordPerson" aria-label="参与成员"></select>
+<div id="historyBody" tabindex="0" aria-label="工作记录"></div>
+</section>
+<section id="detail"></section>
+<section id="roster"><div class="heading"><h2>参与成员 <span id="total"></span></h2><select id="filter" aria-label="筛选角色"></select></div><div id="members"></div></section>
+</aside>
+</main>
+<dialog id="info"><div class="heading"><h2 id="title"></h2><button id="close" aria-label="关闭"></button></div><div id="content"></div></dialog>
+<script type="module" src="app.js"></script></body></html>

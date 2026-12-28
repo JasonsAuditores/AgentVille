@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AgentVille</title><link rel="stylesheet" href="/setup.css"></head>
+<body>
+<header><a href="/" data-en="← Office">← 返回办公室</a><strong>AgentVille</strong><select id="lang" aria-label="Language"><option value="zh">简体中文</option><option value="en">English</option></select></header>
+<main>
+<h1 data-en="Make this office yours">设置你的办公室</h1>
+<p id="status" role="status"></p>
+<div class="grid">
+<section>
+<h2 data-en="Company">公司信息</h2>
+<label for="company" data-en="Company name">公司名称</label><input id="company" maxlength="40" required>
+<label for="ceo" data-en="CEO name (optional)">CEO 姓名（可选）</label><input id="ceo" maxlength="40" placeholder="CEO">
+<label for="logo" data-en="Logo (optional) · PNG or JPEG">Logo（可选）· PNG 或 JPEG</label>
+<div class="upload"><img id="preview" alt="" hidden><input type="file" id="logo" accept="image/png,image/jpeg"></div>
+<button id="remove" hidden data-en="Remove logo">移除标志</button>
+<p data-en="Only the company name is required. Without a logo the office wall shows your company name.">只填公司名称即可。不上传 Logo 时，办公室墙上直接显示公司名称。</p>
+<button id="save" class="primary" data-en="Save and enter office →" disabled>保存并进入办公室 →</button>
+</section>
+<section>
+<h2 data-en="Connect your AI">连接你的 AI</h2>
+<nav><button id="general" aria-pressed="true" data-en="Universal prompt">通用提示词</button><button id="codex" aria-pressed="false">Codex</button></nav>
+<div id="multi">
+<p data-en="Paste this prompt into an AI that can run commands on this Mac. The AI reports when it starts or finishes a task. A chat without local access cannot connect directly.">复制给有权在这台电脑运行命令的 AI。它会按提示在开始、推进和完成任务时汇报。仅能在线聊天的 AI 无法直接接入。</p>
+<textarea id="prompt" readonly aria-label="Prompt"></textarea>
+<button id="copy" class="primary" data-en="Copy prompt">复制提示词</button>
+</div>
+<div id="dedicated" hidden>
+<p data-en="Enable reporting in one project. This adds a removable block to AGENTS.md. The instructions use a local shortcut to keep your username private. Start a new Codex chat in the project to load the instructions.">为一个项目开启汇报。会在 AGENTS.md 中添加可移除的说明，保留原文。接入说明使用本机快捷方式，省去个人路径。启用后在项目里新建 Codex 对话。</p>
+<div id="native" hidden><button id="enable" class="primary" data-en="Choose project and connect">选择项目并接入</button> <button id="disable" data-en="Choose project and remove">选择项目并移除</button></div>
+<div id="manual">
+<p data-en="Open a terminal in your project folder. Paste the command there. The current folder is selected automatically.">在目标项目文件夹中打开终端，粘贴运行下方命令。系统会自动使用当前文件夹。</p>
+<textarea id="install" readonly aria-label="Codex"></textarea>
+<button id="copyCmd" class="primary" data-en="Copy command">复制命令</button> <button id="switch" data-en="Show removal command">查看移除命令</button>
+</div></div>
+<p id="result" role="status"></p>
+</section></div>
+<footer data-en="Local only · Reports contain task summaries. No API key or conversation access required.">仅限本机 · 接收任务摘要，无需密钥或读取对话。</footer>
+</main><script type="module" src="/setup.js"></script></body></html>
