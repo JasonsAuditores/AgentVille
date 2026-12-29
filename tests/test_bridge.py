@@ -45,6 +45,12 @@ class BridgeTest(unittest.TestCase):
         self.assertEqual(first["manager"], "ceo")
         self.assertEqual([json.loads(line) for line in path.read_text().splitlines()], [first, second])
 
+    def test_drinks(self):
+        for choice, expected in [("tea→juice→sparkling", "喝茶→喝果汁→喝气泡水"),
+                                 ("beer→wine→cocktail", "喝啤酒→喝葡萄酒→喝鸡尾酒")]:
+            self.assertEqual(self.emit(status="done", rest=choice)["rest"], expected)
+            self.assertEqual(self.emit(status="idle", rest=expected)["rest"], expected)
+
     def test_validation(self):
         for bad in [dict(id="../xx"), dict(manager="demo-1"), dict(role="CEO"),
                     dict(id="ceo"), dict(status="closed"), dict(task="a\nb"),

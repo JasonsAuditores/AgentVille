@@ -3,7 +3,7 @@ import * as T from './vendor/three.module.min.js'
 // Shared batches for hands, props and luminous terminal overlays.
 export function leisure(world,unit,round,paint,tv,depth,arcade){
  const props=[unit,round,unit,new T.IcosahedronGeometry(1,1)].map((geo,i)=>{
-   const m=new T.InstancedMesh(geo,i===2?new T.MeshBasicMaterial():paint,i?192:768)
+   const m=new T.InstancedMesh(geo,i===2?new T.MeshBasicMaterial():paint,i?256:1536)
    m.frustumCulled=false;m.count=0;m.setColorAt(0,new T.Color())
    m.instanceMatrix.setUsage(T.DynamicDrawUsage)
    world.add(m)
@@ -20,13 +20,15 @@ export function leisure(world,unit,round,paint,tv,depth,arcade){
    part.position.set(x,y,z);part.scale.set(w,h,d);part.rotation.set(0,0,0);part.updateMatrix()
    place(index,c)
  }
- function link(c,a,b,w){
+ function link(c,a,b,w,end=.025){
    part.position.lerpVectors(a,b,.5)
-   dir.subVectors(b,a);part.scale.set(w,dir.length()+.05,w)
-   part.quaternion.setFromUnitVectors(up,dir.normalize());part.updateMatrix();place(0,c)
+   dir.subVectors(b,a)
+   part.scale.set(w,dir.length()+.025+end,w)
+   part.position.addScaledVector(dir.normalize(),(end-.025)*.5)
+   part.quaternion.setFromUnitVectors(up,dir);part.updateMatrix();place(0,c)
  }
- const hand=new T.Vector3(),joint=new T.Vector3(),shoulder=new T.Vector3(),tmp=new T.Matrix4()
- function arm(a,side,x,y,z,skin,working=false){
+ const wrist=new T.Vector3(),hand=new T.Vector3(),joint=new T.Vector3(),shoulder=new T.Vector3(),tmp=new T.Matrix4()
+ function arm(a,side,x,y,z,skin,working=false,floor=0){
    hand.set(x,y,z);shoulder.set(.335*side,1.265,.005)
    // Bend the elbow down and out as the cup comes up to the lips.
    joint.lerpVectors(shoulder,hand,.5)
@@ -41,11 +43,28 @@ export function leisure(world,unit,round,paint,tv,depth,arcade){
      joint.y=Math.max(1.22,joint.y)
      joint.z=Math.min(.32,joint.z)
    }
-   link(a.color,shoulder,joint,.185);link(a.color,joint,hand,.155)
-   piece(skin,x,y,z,.18,.16,.18)
+   if(floor)joint.y=Math.max(floor,joint.y)
+   if(!working){
+     // Keep elbows outside the jacket and forward of chair backs.
+     joint.x=side*Math.max(.474,side*joint.x)
+     joint.z=Math.max(.29*smooth((z-.30)/.16),joint.z)
+   }
+   link(a.color,shoulder,joint,.185)
+   forearm(a,skin)
+ }
+ function forearm(a,skin){
+     // Project the palm onto the forearm axis. Keep the entire cuff
+     // behind its nearest corner, including during diagonal mouse reaches.
+     dir.subVectors(hand,joint).normalize()
+     const extent=.09*(Math.abs(dir.x)+Math.abs(dir.z))+.08*Math.abs(dir.y)
+     wrist.copy(hand).addScaledVector(dir,-extent-.008)
+     link(a.color,joint,wrist,.155,0)
+     link(skin,wrist,hand,.105,0)
+     piece(skin,hand.x,hand.y,hand.z,.18,.16,.18)
  }
  const smooth=x=>T.MathUtils.smoothstep(x,0,1)
  // Illustrative motion only. The cursor never changes the recorded event grid.
+ const liquids={'喝茶':'#c48838','喝果汁':'#ff982a','喝气泡水':'#a7e2f2','喝啤酒':'#e3a739','喝葡萄酒':'#9f3553','喝鸡尾酒':'#ef726b'}
  const skinOf=a=>['#f0b685','#d9915d','#ffd2a6'][a.seed%3]
  const mix=T.MathUtils.lerp
  function operate({a,desk},time,still){
@@ -68,7 +87,7 @@ export function leisure(world,unit,round,paint,tv,depth,arcade){
      const keyX=.088+side*.176+typing*.085*Math.sin(t*4.2+side)
      const keyZ=.255+typing*.05*Math.cos(t*5.1+side)
      const x=mix(keyX,mouseX,r),z=mix(keyZ,mouseZ-.026,r)
-     const y=1.27+.072*typing-.072*tap+.106*Math.sin(Math.PI*r)-r*.009*click
+     const y=1.273+.072*typing-.072*tap+.106*Math.sin(Math.PI*r)+r*(.012-.004*click)
      local.multiply(tmp.makeTranslation(0,0,-.42))
      arm(a,side,x,y,z+.42,skin,true)
      local.copy(desk)
@@ -113,22 +132,21 @@ export function leisure(world,unit,round,paint,tv,depth,arcade){
      const heel=still?0:.32*Math.sin(Math.PI*swing)**2
      const forward=still?0:u<.38?.33-u*speed:-.33+.66*smooth(swing)-.13*Math.sin(2*Math.PI*swing)
      hip.set(side*.16,.86+p.bob,0)
-     ankle.set(side*.16,.117+heel,forward)
+     ankle.set(side*.16,.126+heel,forward)
      dir.subVectors(ankle,hip)
      const bend=Math.sqrt(Math.max(.004,.445**2-dir.lengthSq()*.25))
      dir.normalize()
      knee.lerpVectors(hip,ankle,.5)
      knee.y+=dir.z*bend;knee.z-=dir.y*bend
      link('#37555c',hip,knee,.215)
-     link('#293e47',knee,ankle,.179)
+     link('#293e47',knee,ankle,.163,0)
      piece('#f6f3da',ankle.x,ankle.y-.035,forward+.052,.218,.135,.35)
      piece('#d57544',ankle.x,ankle.y-.098,forward+.052,.226,.035,.36)
      const pump=still?0:Math.cos((u+.06)*2*Math.PI)
      shoulder.set(side*.352,1.27+p.bob,0)
-     joint.set(side*.439,1.002+p.bob,-.065-.25*pump)
-     hand.set(side*.384,1.14+p.bob-.185*pump,.258-.256*pump)
-     link(a.color,shoulder,joint,.174);link(a.color,joint,hand,.146)
-     piece(skinOf(a),hand.x,hand.y,hand.z,.177,.162,.17)
+     joint.set(side*.49,1.002+p.bob,-.065-.25*pump)
+     hand.set(side*.474,1.14+p.bob-.185*pump,.258-.256*pump)
+     link(a.color,shoulder,joint,.174);forearm(a,skinOf(a))
    }
  }
  function pose({a,i,x,y,z,angle,game,consoleIndex,gym,lower,quiet,pool,paired,dining,reading,executive},time,still){
@@ -139,31 +157,37 @@ export function leisure(world,unit,round,paint,tv,depth,arcade){
      const ease=still?0:.5+.5*Math.sin(t*1.32)
      for(const side of [-1,1]){
        const open=(i+side)%3!==0
-       arm(a,side,open?side*.53:side*.184,open?1.09+.025*ease:.997,open?.285:.413,skin)
+       arm(a,side,open?side*.53:side*.184,open?1.119+.025*ease:1.05,open?.285:.493,skin,false,1.15)
      }
      return
    }
-   if(dining){
+   if(dining&&(!a.activity||a.activity==='用餐')){
      const bite=smooth((Math.sin(t*1.76)+.5)/1.28)
-     arm(a,-1,-.38,1.12,.61,skin)
-     const hx=.34-.19*bite,hy=1.25+.22*bite,hz=.57-.18*bite
-     arm(a,1,hx,hy,hz,skin)
-     piece('#cedbdc',hx,hy+.06,hz+.085,.046,.035,.38)
-     piece('#fff0d5',hx,hy+.088,hz+.23,.125,.048,.16)
+     arm(a,-1,-.38,1.18,.61,skin,false,1.14)
+     const hx=.29+.045*bite,hy=1.254+.218*bite,hz=.735-.285*bite
+     arm(a,1,hx,hy,hz,skin,false,1.16)
+     // Turn the spoon from the plate towards the mouth.
+     local.multiply(tmp.makeTranslation(hx,hy,hz)).multiply(tmp.makeRotationY(-.77-.80*bite))
+     piece('#cedbdc',0,.04,.105,.046,.035,.37)
+     piece('#fff0d5',0,.047,.32,.125,.048,.14)
      return
    }
    if(reading){
      for(const side of [-1,1]){
-       arm(a,side,side*.38,1.12,.52,skin)
-       local.copy(base).multiply(tmp.makeTranslation(side*.22,1.25,.56)).multiply(tmp.makeRotationX(-.58)).multiply(tmp.makeRotationY(side*-.22))
+       arm(a,side,side*.535,1.15,.796,skin,false,1.15)
+       local.copy(base).multiply(tmp.makeTranslation(side*.22,1.25,.673)).multiply(tmp.makeRotationX(-.58)).multiply(tmp.makeRotationY(side*-.22))
        piece('#943f2d',0,0,0,.445,.54,.059)
        piece('#fff2cd',0,0,-.05,.406,.486,.05)
        for(let j=0;j<4;j++)piece('#8f9181',0,.128-j*.085,-.079,.28,.016,.008)
        local.copy(base)
      }
+     // Thumbs wrap the outside edges while the palms stay off the pages.
+     for(const side of [-1,1])piece(skin,side*.451,1.133,.72,.089,.076,.091)
      const page=smooth(((t%5.6)-4.47)/.86)
-     local.multiply(tmp.makeTranslation(0,1.25,.44)).multiply(tmp.makeRotationX(-.58)).multiply(tmp.makeRotationY(page*Math.PI))
-     piece('#f1e6ca',.18,0,0,.36,.43,.012)
+     local.multiply(tmp.makeTranslation(0,1.25,.569)).multiply(tmp.makeRotationX(-.58)).multiply(tmp.makeRotationY(page*Math.PI))
+     // Foreshorten the turning leaf as it bends past the spine.
+     const width=.36-.226*Math.sin(page*Math.PI)
+     piece('#f1e6ca',width/2,0,0,width,.43,.012)
      return
    }
    if(pool){
@@ -172,30 +196,30 @@ export function leisure(world,unit,round,paint,tv,depth,arcade){
      const phase=(still?0:time+(i>=38?2.25:0))%10.8
      const u=phase%5.4
      if(!paired||(phase>=5.4)!==!!(i%2)){
-       arm(a,1,.48,1.19,.25,skin);arm(a,-1,-.386,.94,.27,skin)
+       arm(a,1,.48,1.19,.25,skin);arm(a,-1,-.466,.94,.27,skin)
        piece('#e9bf82',.48,1.18,.25,.056,2.13,.056)
        return
      }
      const stroke=.34*smooth((u-.57)/.34)-.34*smooth((u-1.18)/.8)
      const travel=1-(1-smooth((u-.85)/1.33))**2
-     arm(a,1,.414,1.23,.04+stroke,skin)
-     arm(a,-1,.146,1.23,.529,skin)
-     piece('#eccc90',.19,1.225,.13+stroke,.063,.061,1.87)
+     arm(a,1,.51,1.256,.04+stroke,skin)
+     arm(a,-1,.436,1.271,.656,skin,false,1.205)
+     piece('#eccc90',.51,1.263,.13+stroke,.063,.061,1.87)
      const roll=smooth((u-1.43)/1.62)
-     piece('#fdf7e7',.19*(1-2*roll),1.196,1.495+1.06*travel+1.23*roll,.086,.086,.086,3)
-     piece('#f6b54a',.18+.85*Math.sin(roll*Math.PI)-.36*roll,1.196,2.715-.17*roll+Math.sin(roll*Math.PI),.086,.086,.086,3)
+     piece('#fdf7e7',.51-.70*roll,1.196,1.495+1.06*travel+1.23*roll,.086,.086,.086,3)
+     piece('#f6b54a',.50+.58*Math.sin(roll*Math.PI)-.68*roll,1.196,2.715-.17*roll+Math.sin(roll*Math.PI),.086,.086,.086,3)
      return
    }
    if(gym){
      for(const side of [-1,1]){
        const phase=still?0:.5+.5*Math.sin(time*2.68+i*1.34+side*1.57)
        const lift=smooth(phase)
-       const x=side*.56,y=.88+.67*lift,z=.53-.23*lift+.12*Math.sin(lift*Math.PI)
-       arm(a,side,x,y,z,skin)
+       const x=side*.64,y=1.025+.525*lift,z=.66-.12*lift+.12*Math.sin(lift*Math.PI)
+       arm(a,side,x,y,z,skin,false,1.08)
        piece('#c3d8db',x,y,z,.49,.074,.074)
        for(const k of [-1,1]){
-         piece('#192933',x+k*.209,y,z,.126,.3,.3)
-         piece('#f6a44e',x+k*.28,y,z,.03,.14,.14)
+         piece('#192933',x+k*.233,y,z,.126,.3,.3)
+         piece('#f6a44e',x+k*.31,y,z,.03,.14,.14)
        }
      }
      return
@@ -204,14 +228,18 @@ export function leisure(world,unit,round,paint,tv,depth,arcade){
      const t=still?0:time+i*2.37
      const roll=still?0:.255*Math.sin(t*3.2)+.052*Math.sin(t*5.4)
      const cx=.105*Math.sin(t*3.2),cy=1.32+.053*Math.sin(t*4.6),cz=.665
-     for(const s of [-1,1])arm(a,s,cx+s*.328,cy+s*.328*Math.sin(roll)-.035,cz-.05,skin)
+     for(const s of [-1,1]){
+       const dx=s*.389
+       arm(a,s,cx+dx*Math.cos(roll),cy+dx*Math.sin(roll),cz-.045,skin)
+     }
      local.multiply(tmp.makeTranslation(cx,cy,cz)).multiply(tmp.makeRotationZ(roll)).multiply(tmp.makeRotationX(.32))
      piece('#18232c',0,0,0,.61,.145,.27)
      for(const s of [-1,1]){
-       piece(consoleIndex?(s<0?'#17bffb':'#ff513c'):'#fffdec',s*.265,0,0,.19,.18,.32)
+       piece(consoleIndex?(s<0?'#17bffb':'#ff513c'):'#fffdec',s*.25,0,0,.15,.18,.32)
        piece('#21333c',s*.182,.105,0,.055,.07,.055,1)
        const press=still?0:smooth(.5+.5*Math.sin(t*(s<0?7:10)))
-       piece(skin,s*.234,.158-.035*press,-.046+.048*press,.093,.081,.135)
+       piece(skin,s*.336,.083,-.062,.084,.115,.09)
+       piece(skin,s*.266,.148-.018*press,-.046+.048*press,.127,.068,.118)
        piece(s<0?'#53e0fc':'#f9768c',s*.301,.1,.066,.044,.032,.045)
      }
    }else{
@@ -219,24 +247,36 @@ export function leisure(world,unit,round,paint,tv,depth,arcade){
      const lift=still?0:smooth((phase-.4)/1.05)*smooth((4.1-phase)/1.2)
      const tilt=still?0:smooth((phase-1.34)/.5)*smooth((3.12-phase)/.55)
      const side=i===1||i===3?-1:1
-     const cx=side*(.265-.242*lift),cy=(i<4?1.374:1.06)+(i<4?.072:.386)*lift+.14*Math.sin(lift*Math.PI)
-     const cz=(i<4?.755:.636)*(1-lift)+.515*lift
-     if(executive)arm(a,-side,-side*.307,1.02,.57,skin)
+     const table=i<4||dining
+     const startY=dining?1.255:table?1.374:1.06
+     const cx=side*((dining?0:.265)*(1-lift)+.023*lift),cy=mix(startY,1.446,lift)+.14*Math.sin(lift*Math.PI)
+     const cz=mix(dining?1.03:table?.755:.636,.57,lift)
+     if(executive)arm(a,-side,-side*.307,1.049,.57,skin,false,1.10)
      else{
        // Abstract feed, no real messages. Hold the phone above the tabletop.
        const swipe=smooth(((phase+1.55)%3.1-1.4)/.5)
        const scroll=swipe*(1-smooth(((phase+1.55)%3.1-2.2)/.39))
-       const px=-side*.328,py=1.426-.074*lift,pz=.53
-       arm(a,-side,px,py-.11,pz-.04,skin)
+       const px=-side*.328,py=1.465-.027*lift,pz=.53
+       arm(a,-side,px-side*.203,py-.116,pz+.01,skin,false,1.33)
        local.multiply(tmp.makeTranslation(px,py,pz)).multiply(tmp.makeRotationX(.32))
        piece('#18272b',0,0,0,.256,.415,.052)
        piece('#ade7f8',0,.005,-.03,.217,.34,.014,2)
        for(let j=0;j<3;j++)piece(j===1?'#35868b':'#5077ad',0,((j+swipe)%3)*.09-.09,-.042,.153,.044,.012,2)
-       piece(skin,-side*.053,-.079+.156*scroll,-.078,.077,.086,.065)
+       piece(skin,-side*.14,-.094+.05*scroll,-.014,.06,.115,.125)
+       piece(skin,-side*.098,-.079+.10*scroll,-.081,.097,.086,.063)
        local.copy(base)
      }
-     arm(a,side,cx+side*.208,cy-.008,cz-.032,skin)
+     arm(a,side,cx+side*.24,cy-.008,cz-.012,skin,false,table?1.33:1.08)
      local.multiply(tmp.makeTranslation(cx,cy,cz)).multiply(tmp.makeRotationX(-.56*tilt))
+     const drink=liquids[a.activity]
+     if(drink){
+       piece(drink,0,0,0,.143,.282,.143,1)
+       piece('#e9f6eb',0,.143,0,.144,.016,.144,1)
+       piece(drink,0,.153,0,.123,.009,.123,1)
+       piece('#dbecdf',0,-.134,0,.145,.022,.145,1)
+       piece(skin,.165*side,0,-.074,.089,.108,.066)
+       return
+     }
      const glaze=['#faf4db','#ff984b','#51c3b7','#fff5cc'][i%4]
      piece(glaze,0,0,0,.147,.291,.147,1)
      piece('#623824',0,.147,0,.119,.009,.119,1)

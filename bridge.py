@@ -16,7 +16,9 @@ import time
 
 ID = re.compile(r"[a-zA-Z0-9][a-zA-Z0-9_.-]{0,63}")
 REST = {"reading": "读书", "dining": "用餐", "pool": "打台球", "running": "跑步",
-        "weights": "举哑铃", "gaming": "打游戏", "coffee": "喝咖啡", "gym": "健身"}
+        "weights": "举哑铃", "gaming": "打游戏", "coffee": "喝咖啡", "gym": "健身",
+        "tea": "喝茶", "juice": "喝果汁", "sparkling": "喝气泡水",
+        "beer": "喝啤酒", "wine": "喝葡萄酒", "cocktail": "喝鸡尾酒"}
 LIMITS = {"name": 64, "role": 64, "task": 240, "job": 96, "rest": 64}
 DIR_FLAGS = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW
 MANUAL = "AGENTS.md"
@@ -144,8 +146,8 @@ def prompt(language="zh"):
 Keep the environment variable in the command as written. Only if you have permission to run commands on this computer, report your own real task transitions locally. Without access, explain the limitation. Do not invent activity.
 Command template (replace all placeholders and pass each argument separately or safely shell-quote it):
 {invocation} --id AGENT_ID --name 'DISPLAY_NAME' --role 'ROLE' --status working --job 'JOB_KEY' --task 'SHORT_SUMMARY'
-Use your own stable, distinct ID (1-64 ASCII letters/digits or ._- starting with a letter/digit). Reserve ID ceo for the CEO role only. Keep the same job key throughout the task. Send working when starting or making material progress, done after completion, idle when off duty. Use --manager MANAGER_ID only when known.
-Before adding optional --rest, let the person choose freely, including declining. Only use a confirmed choice on done or idle. Join up to four choices with → in order: reading, dining, pool, running, weights, gaming, coffee, gym.
+Use your own stable, distinct ID (1-64 ASCII letters/digits or ._- starting with a letter/digit). Reserve ID ceo for the CEO role only. Keep project names in their original spelling, case and language. Keep the same job key throughout the task. Send working when starting or making material progress, done after completion, idle when off duty. Use --manager MANAGER_ID only when known.
+Before adding optional --rest, let the person choose freely, including declining. Only use a confirmed choice on done or idle. Join up to four choices with → in order: reading, dining, pool, running, weights, gaming, coffee, gym, tea, juice, sparkling, beer, wine, cocktail.
 Send brief non-sensitive summaries only. Never include transcripts, source, file paths, credentials or personal details. No cloud calls or keys are needed. If reporting fails, say so and continue the main task."""
     if language != "zh":
         raise ValueError("Expected zh or en")
@@ -153,8 +155,8 @@ Send brief non-sensitive summaries only. Never include transcripts, source, file
 保留命令里的环境变量原样，不要展开或输出个人路径。有权在这台电脑运行命令时，请只上报你本人实际发生的工作变化。没有权限或不能运行本机命令时，请说明限制，不要虚构活动。
 请替换下列占位符，逐项传入参数。使用命令行时请正确转义参数，避免把摘要当成命令执行。
 {invocation} --id AGENT_ID --name '显示名' --role '职位' --status working --job '任务编号' --task '简短摘要'
-请使用自己固定且不与他人重复的编号，限 1 到 64 个英文字母、数字或 ._-，以字母或数字开头。只有 CEO 使用编号 ceo 和职位 CEO。同一任务保持相同任务编号。开始或有明显进展时用 working，完成后改为 done，空闲时用 idle。确认直属上级后可加 --manager 上级编号。
-休息由本人自由选择，可以不选。仅在 done 或 idle 时用 --rest 传入已确认的选择。按本人顺序用 → 连接，最多四项，可选读书、用餐、打台球、跑步、举哑铃、打游戏、喝咖啡、健身。
+请使用自己固定且不与他人重复的编号，限 1 到 64 个英文字母、数字或 ._-，以字母或数字开头。只有 CEO 使用编号 ceo 和职位 CEO。项目名称保留原文、大小写和标点，不翻译。同一任务保持相同任务编号。开始或有明显进展时用 working，完成后改为 done，空闲时用 idle。确认直属上级后可加 --manager 上级编号。
+休息由本人自由选择，可以不选。仅在 done 或 idle 时用 --rest 传入已确认的选择。按本人顺序用 → 连接，最多四项，可选读书、用餐、打台球、跑步、举哑铃、打游戏、喝咖啡、健身、喝茶、喝果汁、喝气泡水、喝啤酒、喝葡萄酒、喝鸡尾酒。
 只提交不敏感的简短摘要。不得包含对话原文、源代码、文件路径、凭证或个人隐私。无需联网或密钥。汇报失败请说明，继续原任务。"""
 
 

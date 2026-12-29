@@ -621,3 +621,10 @@ html[lang=en] #labels.tight .pin span{gap:2px;font-size:10px}
  aside{gap:8px}#detail{min-height:0;overflow:auto}
  #historyPanel{padding-block:10px}
 }
+
+#barTools{display:flex;gap:5px;position:absolute;bottom:68px;left:18px;z-index:3}
+#barTools button{background:#173a39;color:#ffe3ab;border:1px solid #d1a363;font-size:13px;border-radius:9px;padding:9px 14px;box-shadow:0 3px 10px #152a2536}
+#barTools button:hover{background:#22504c}
+.drinkList p:not(:last-child){background:#183b39;color:#fff5dd;padding:14px;border-radius:10px;line-height:1.9}
+.drinkList strong{color:#ffd08a}
+@media(max-width:640px){#barTools{bottom:108px}#barTools button{font-size:11px}}

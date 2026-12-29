@@ -1,8 +1,20 @@
 import {esc} from './language.js'
 // Only the owner-verified, turn-scoped answer supplies a sequence.
 // A legacy "健身" reserves any available gym apparatus, never a new activity.
-const equipment={'读书':[32,33,34,35,36,37],'用餐':[20,21,22,23,24,25,26,27],'打台球':[30,31,38,39],'跑步':[14,15],'举哑铃':[10,11,12,16],'打游戏':[4,5],'喝咖啡':[0,1,2,3,7,8,9],'健身':[14,10,15,11,12,16]}
+const equipment={'读书':[32,33,34,35,36,37],'用餐':[20,24,23,27,21,25,22,26],'打台球':[30,31,38,39],'跑步':[14,15],'举哑铃':[10,11,12,16],'打游戏':[4,5],'喝咖啡':[0,1,2,3,7,8,9],'健身':[14,10,15,11,12,16]}
 const rooms={'读书':'lounge','用餐':'cafe','打台球':'pool','跑步':'gym','举哑铃':'gym','打游戏':'games','喝咖啡':'pantry','健身':'gym'}
+const counter=equipment['用餐'],pantry=equipment['喝咖啡']
+for(const drink of ['喝茶','喝果汁','喝气泡水','喝啤酒','喝葡萄酒','喝鸡尾酒']){
+ equipment[drink]=counter
+ rooms[drink]='cafe'
+}
+equipment['喝咖啡']=[...pantry,...counter]
+function freeSeat(action,used){
+ if(action!=='喝咖啡')return equipment[action].find(i=>!used.has(i))
+ const count=seats=>seats.filter(i=>used.has(i)).length
+ const order=count(pantry)<=count(counter)?[pantry,counter]:[counter,pantry]
+ return order.flat().find(i=>!used.has(i))
+}
 const progress=new Map()
 const token=a=>[a.breakScope,a.key,a.start,a.last,a.runs,a.breakChoice,a.gameConsole,a.gameBuddy,a.gameInvite].join('/')
 const duration=a=>300000+((a.seed+47*a.step)%181)*1000
@@ -28,7 +40,7 @@ function recall(a,now){
 }
 function occupy(a,seat,now,old){
  a.seat=seat
- a.lounge=rooms[a.plan[a.step]]
+ a.lounge=counter.includes(seat)?'cafe':rooms[a.plan[a.step]]
  a.activity=a.plan[a.step]==='健身'?(equipment['跑步'].includes(seat)?'跑步':'举哑铃'):a.plan[a.step]
  a.nextRoomAt=old?.nextRoomAt??now+duration(a)
  remember(a)
@@ -71,13 +83,14 @@ export function arrangeBreaks(people,now=performance.now(),previous=people){
    delete a.gamePartner;delete a.plan;delete a.lounge;delete a.seat;delete a.activity;delete a.partner;delete a.nextRoomAt
  }
  const idle=people.filter(a=>a.resting).sort((a,b)=>a.last-b.last)
- const used=new Set(),players=[]
+ const used=new Set(),players=[],coffee=[]
  for(const a of idle){
    if(a.role==='CEO'){a.seat=13;a.lounge='executive';a.brief='沙发休憩';continue}
    if(!a.breakChoice)continue
    a.plan=a.breakChoice.split('→')
    const old=recall(a,now)
    a.step=old?.step??0
+   if(a.plan[a.step]==='喝咖啡'){coffee.push({a,old});continue}
    if(booked(a,a.plan[a.step]))continue
    if(a.plan[a.step]==='打台球'){
      players.push({a,old})
@@ -122,12 +135,27 @@ export function arrangeBreaks(people,now=performance.now(),previous=people){
  for(const generic of [false,true])for(const a of idle){
    if(!a.plan||a.seat!=null)continue
    const action=a.plan[a.step]
-   if(action==='打台球'||booked(a,action))continue
+   if(action==='喝咖啡'||action==='打台球'||booked(a,action))continue
    if((action==='健身')!==generic)continue
    const seat=equipment[action].find(i=>!used.has(i))
    if(seat==null)continue
    occupy(a,seat,now)
    used.add(seat)
+ }
+ // Seat Bar-only orders first. Retain existing coffee seats where possible,
+ // moving the fewest people needed to rebalance a crowded pantry.
+ const open=counter.filter(i=>!used.has(i)).length
+ const total=Math.min(coffee.length,pantry.length+open)
+ const inPantry=Math.min(total,pantry.length,Math.ceil((counter.length-open+total)/2))
+ const quota=[inPantry,total-inPantry]
+ for(const resume of [true,false])for(const {a,old} of coffee){
+   if(a.seat!=null)continue
+   const room=resume?(pantry.includes(old?.seat)?0:1):quota[0]?0:1
+   if(!quota[room])continue
+   const seats=room?counter:pantry
+   const seat=resume?old?.seat:seats.find(i=>!used.has(i))
+   if(!seats.includes(seat)||used.has(seat))continue
+   occupy(a,seat,now,old);used.add(seat);quota[room]--
  }
  // On first arrival, try only the remaining registered choices in order.
  for(const a of idle){
@@ -159,7 +187,7 @@ function nextAvailable(a,occupied){
    const step=(a.step+offset)%a.plan.length
    const action=a.plan[step]
    if(action==='打台球'||booked(a,action)||action===a.plan[a.step])continue
-   const seat=equipment[action].find(i=>!occupied.has(i))
+   const seat=counter.includes(a.seat)&&equipment[action]===counter?a.seat:freeSeat(action,occupied)
    if(seat!=null)return {step,seat}
  }
 }

@@ -14,7 +14,7 @@ add(`
 优先跟随正在进行的最新任务=Follow the latest active task|跟随最新=Follow latest|关闭记录=Close history|参与本任务=Task participant|办公室内=In office|未参与本任务=Did not participate in this task|回常驻办公室=Back to office|已跟随最新=Following latest
 3D 办公室=3D Office|CEO 办公室=CEO Suite|组织架构=Org chart|成员列表=Members|画面质量=Graphics|节能 · 仅走动=Eco · Walking only|均衡 · 30 FPS=Balanced · 30 FPS|精细 · 60 FPS=High · 60 FPS
 展开视图=Expand|收起视图=Collapse|组织架构分组方式=Group by|按团队=Teams|派工关系=Delegation|按团队查看成员=Members by team|按派工关系查看成员=Delegation tree
-工位近景=Desk|茶水间=Break room|游戏室=Games|健身房=Gym|餐厅=Cafeteria|桌球馆=Billiards|阅读客厅=Library lounge|隐藏名牌=Hide labels|显示名牌=Show labels
+工位近景=Desk|茶水间=Break room|游戏室=Games|健身房=Gym|喝茶=Tea|喝果汁=Juice|喝气泡水=Sparkling water|喝啤酒=Beer|喝葡萄酒=Wine|喝鸡尾酒=Cocktail|桌球馆=Billiards|阅读客厅=Library lounge|隐藏名牌=Hide labels|显示名牌=Show labels
 向左旋转=Rotate left|向右旋转=Rotate right|缩小=Zoom out|放大=Zoom in|重置视角=Reset view|离岗记录=Past activity|参与成员=Participants|筛选角色=Filter roles|关闭=Close
 工作中=Working|已离岗=Off duty|已中断=Interrupted|失败=Failed|待确认=Unconfirmed|休息中=On break|暂无记录=No record
 最后工作汇报=Final report|派工摘要=Assignment|总控汇报=CEO update|成员汇报=Progress report|上次可核实汇报=Last verified update|本任务记录=Task history

@@ -1,6 +1,21 @@
+import {bartender} from './bar.js'
 import {pads} from './arcade.js'
 import {leisure} from './leisure.js'
 import * as T from './vendor/three.module.min.js'
+
+// Lowest shoe corner after rotation, in the walker's local frame.
+export function shoeLift(angle,scale,height,z,heading,stairs){
+ const sin=Math.sin(angle),cos=Math.cos(angle)
+ const bottom=height+scale*(.87-.85*cos-.07*sin-.20*Math.abs(sin))
+ let floor=0
+ if(stairs){
+   // The trailing edge can still be over the preceding tread.
+   const heel=z+scale*((-.76*sin+.07*cos)*heading-.20*Math.abs(cos)-.09*Math.abs(sin))
+   const t=(heel-4.51)*12/5,step=Math.floor(t)
+   floor=-.28*T.MathUtils.clamp(step+T.MathUtils.smoothstep(t-step,0,.42),0,12)+.018
+ }
+ return Math.max(0,(floor-bottom)/scale)
+}
 
 const samePlace=(a,b)=>a[0]===b[0]&&a[1]===b[1]&&(a[2]??0)===(b[2]??0)
 const lengthOf=path=>path.slice(1).reduce((n,p,i)=>n+Math.hypot(p[0]-path[i][0],p[1]-path[i][1],(p[2]??0)-(path[i][2]??0)),0)
@@ -500,8 +515,8 @@ export function build(stage,labels,choose,fallback,arcade,showScores,brand){
    box('#507f80',x,.114,14.15,2.04,.04,3.8)
    box('#f3c277',x,.146,15.88,2.04,.026,.09)
    for(const side of [-1,1])box('#213741',x,.45,13.83+side*.6,.88,.71,.16)
-   box('#312f33',x,.84,13.83,.95,.2,1.92)
-   box('#c27747',x,.96,13.83,.92,.085,1.9)
+   box('#312f33',x,.84,13.78,.95,.2,1.84)
+   box('#c27747',x,.96,13.78,.92,.085,1.82)
  }
  // Rack of free weights and a water cooler.
  for(const z of [12.83,15.46])box(dark,8.38,.69,z,.51,1.35,.12)
@@ -543,7 +558,7 @@ export function build(stage,labels,choose,fallback,arcade,showScores,brand){
    box('#b8c9c4',x,-.13,z,w,.22,d)
    surface(w<12?'stone':'fabric',c,x,.012,z,w-.08,.065,d-.08)
  }
- wing(15.7,13,10.6,7,'#dadac5')
+ wing(15.7,13,10.6,7,'#c7aa87')
  wing(5,20.12,32,7.24,'#396961')
  box('#e4eee4',20.87,1.28,13,.24,2.56,7)
  for(const x of [-10.92,-.56,20.88]){
@@ -558,26 +573,91 @@ export function build(stage,labels,choose,fallback,arcade,showScores,brand){
      g.textAlign='center';g.fillStyle='#fff6dc';g.font='bold 89px sans-serif';g.fillText(text,256,163,475)
    }))
  }
- bayName('CAFETERIA',15.62,2.15,9.58,4.2)
- box('#277061',15.62,.58,10.05,8.9,1.1,.98)
- surface('oak','#ffe1b4',15.62,1.17,10.05,9.09,.12,1.06)
- for(const x of [12.12,13.02,17.96,18.86]){
-   box(mid,x,1.27,10,.76,.11,.72)
-   cylinder(x<14?orange:mint,x,1.39,10,.3,.19)
-   cylinder(pale,x,1.5,10,.23,.05)
- }
- for(let k=0;k<2;k++){
-   const x=dinerX(k*4)
-   box('#a47145',x,.54,13.99,2.18,.98,.77)
-   surface('stone','#efe3c1',x,1.08,13.99,3.76,.15,1.72)
-   for(const dx of [-.85,.85])for(const side of [-1,1]){
-     box(teal,x+dx,.43,13.99+side*1.46,1.32,.82,.87)
-     box('#88ae8f',x+dx,.97,13.99+side*1.92,1.3,.77,.15)
-     box('#4c7469',x+dx,1.179,13.99+side*.43,1.28,.053,.7)
-     cylinder(pale,x+dx,1.23,13.99+side*.43,.3,.075)
-     cylinder('#d69453',x+dx,1.29,13.99+side*.43,.19,.09)
-     cylinder('#519e65',x+dx+.39,1.3,13.99+side*.5,.11,.2)
+ // Bar: backlit shelves, stone service counter and two walnut booths.
+ const barX=15.7,barZ=9.61
+ box('#362a2c',barX,1.47,barZ,10.09,2.91,.16)
+ for(let n=-30;n<=30;n++)box(n%2?'#794537':'#6e4233',barX+n*.163,1.48,9.72,.13,2.82,.085)
+ box('#dfab65',barX,2.908,9.75,10.04,.07,.19)
+ box('#ffd895',barX,2.832,9.778,10,.048,.124)
+ for(const s of [-1,1]){
+   const x=barX+s*3.767
+   box('#172d31',x,1.91,9.8,2.19,1.93,.102)
+   for(const rise of [0,.737]){
+     const h=1.32+rise
+     box('#9f633e',x,h,9.908,2.23,.088,.36)
+     box('#f5ba67',x,h-.052,10.067,2.22,.023,.038)
+     for(let k=0;k<7;k++){
+       const bx=x+(k-3)*.289,c=['#207c75','#85354a','#b97537','#517746','#ce7e48','#539b9a','#862e44'][(k+(s>0?2:0)+(rise?3:0))%7]
+       const top=.314+.049*(k%3)
+       cylinder(c,bx,h+.05+top/2,9.926,.104,top)
+       cylinder(c,bx,h+.112+top,9.926,.053,.16)
+       cylinder('#dfbd83',bx,h+.2+top,9.926,.056,.055)
+       box('#fae6b5',bx,h+.21,10.026,.137,.14,.015)
+       box(c,bx,h+.214,10.036,.086,.04,.01)
+     }
    }
+   const px=barX+s*1.86
+   box('#dca36b',px,2.098,9.81,1.55,1.414,.07)
+   signs.push(display(1.486,1.348,px,2.098-depth,9.854,g=>{
+     g.fillStyle='#123439';g.fillRect(0,0,512,256)
+     g.textAlign='center';g.fillStyle='#ffce7f'
+     g.font='bold 36px Georgia';g.fillText(s<0?'COFFEE':'B A R',256,54)
+     g.fillRect(105,76,302,2)
+     g.fillStyle='#fff2d6';g.font='bold 26px sans-serif'
+     const items=s<0?['TEA','JUICE','SPARKLING WATER']:['BEER','WINE','COCKTAILS']
+     items.forEach((v,i)=>g.fillText(v,256,121+i*49,456))
+   }))
+ }
+ box('#123638',barX,.571,11,9.64,1.041,.534)
+ for(let n=-27;n<=27;n++)box('#2f5a54',barX+n*.17,.59,11.283,.105,.92,.047)
+ for(const h of [.166,1.022])box('#d69d53',barX,h,11.307,9.65,.042,.042)
+ surface('stone','#f1ce9c',barX,1.103,11,9.84,.128,.717)
+ box('#182b30',barX,.615,11.352,2.68,.656,.096)
+ signs.push(display(2.66,.631,barX,.615-depth,11.41,g=>{
+   g.fillStyle='#162e32';g.fillRect(0,0,512,256)
+   g.fillStyle='#ffcc83';g.font='bold 122px sans-serif';g.textAlign='center';g.fillText('BARISTA',256,173,420)
+ }))
+ // Espresso machine and fresh citrus at opposite ends.
+ box('#1e383c',12.58,1.58,10.987,1.46,.804,.59)
+ box('#c3804f',12.58,1.841,11.016,1.53,.323,.65)
+ box('#b8c7b9',12.58,1.216,11.143,1.49,.087,.48)
+ for(const s of [-1,1]){
+   const x=12.58+s*.334
+   box('#cbd7ce',x,1.618,11.271,.207,.156,.112)
+   box('#fcda8b',x,1.826,11.352,.185,.063,.031)
+   cylinder(pale,x,1.372,11.259,.113,.21)
+   cylinder(mid,x,2.132,10.959,.194,.256)
+   cylinder(dark,x,2.277,10.959,.21,.052)
+ }
+ for(const x of [13.73,14.03,14.33])cylinder(pale,x,1.307,10.946,.118,.28)
+ for(const x of [17.33,17.89,18.45]){
+   cylinder('#bfdad6',x,1.514,10.956,.223,.689)
+   cylinder(x<17.5?'#e4a340':x<18?'#ca5748':'#68a68a',x,1.49,10.956,.231,.462)
+   cylinder('#dbb476',x,1.867,10.956,.233,.067)
+   box(mid,x,1.372,11.225,.113,.089,.177)
+ }
+ cylinder('#185259',19.21,1.259,10.975,.396,.184)
+ for(let j=0;j<6;j++)shape(leaf,j%2?'#fca43e':'#bbcd5f',19.21+.232*Math.sin(j*1.24),1.417,10.975+.221*Math.cos(j*1.24),.136,.135,.14)
+ for(const x of [11.22,20.1])plant(x,11,.56,1.168)
+ const serveBar=bartender(world,unit,round,paint,depth)
+ for(let k=0;k<2;k++){
+   const x=dinerX(k*4),upholstery=k?'#914630':'#245451'
+   box('#4e342c',x,.54,13.99,2.18,.98,.77)
+   surface('oak','#ddab78',x,1.08,13.99,3.76,.15,1.72)
+   for(const side of [-1,1]){
+     box('#57392f',x,.416,13.99+side*1.46,3.41,.646,.81)
+     box(upholstery,x,.976,13.99+side*1.92,3.47,.87,.181)
+     box('#dfa768',x,1.422,13.99+side*1.92,3.45,.036,.195)
+     for(const dx of [-.85,.85]){
+       surface('fabric',upholstery,x+dx,.769,13.99+side*1.46,1.689,.132,.85)
+       box('#264b47',x+dx,1.167,13.99+side*.43,1.22,.023,.683)
+       cylinder('#af8051',x+dx,1.188,13.99+side*.43,.207,.017)
+     }
+   }
+   cylinder('#805537',x,1.205,13.99,.175,.09)
+   cylinder('#c99b58',x,1.378,13.99,.037,.308)
+   cylinder('#ffdd8e',x,1.588,13.99,.216,.207)
+   cylinder('#ffeec1',x,1.699,13.99,.188,.02)
  }
  box('#314848',-5.77,.07,20.2,9.79,.07,6.55)
  bayName('BILLIARDS',-5.84,1.42,16.85,2.88)
@@ -590,10 +670,11 @@ export function build(stage,labels,choose,fallback,arcade,showScores,brand){
      box(oak,x,1.23,20.28+s*1.84,2.62,.16,.14)
      for(const dz of [-1.71,0,1.71])cylinder('#101f22',x+s*1.17,1.293,20.28+dz,.12,.035)
    }
-   for(let n=0;n<5;n++)shape(leaf,[orange,pale,'#cb5557',dark,mint][n],x+.33+(n%2)*.19,1.3,19.17+n*.21,.094,.094,.094)
+   for(let n=0;n<5;n++)shape(leaf,[orange,pale,'#cb5557',dark,mint][n],x-.085+(n%2)*.17,1.3,19.65+n*.21,.094,.094,.094)
  }
  // Open reading lounge. Three seating groups share the long book wall.
  surface('plank','#916f53',10.43,.056,20.25,20.72,.08,6.72)
+ flush()
  for(let k=0;k<8;k++){
    const x=1.16+2.56*k
    if(k===3||k===4)continue
@@ -606,7 +687,9 @@ export function build(stage,labels,choose,fallback,arcade,showScores,brand){
      }
    }
  }
+ const bookWall=flush()
  bayName('LIBRARY LOUNGE',10.14,1.67,17.39,4.68)
+ const librarySign=signs.at(-1)
  for(let g=0;g<3;g++){
    const x=centres[g],z=20.78
    const rug=['#486c68','#b47650','#436b69'][g]
@@ -748,15 +831,19 @@ export function build(stage,labels,choose,fallback,arcade,showScores,brand){
    if(game&&tea==='pantry')return
    origin.makeRotationY(angle).setPosition(x,y-(lower?depth:0),z)
      .multiply(new T.Matrix4().makeTranslation(0,0,.42))
+   if(place.dining&&a.activity==='用餐'){
+     cylinder(pale,0,1.146,.61,.28,.072)
+     cylinder('#d69453',0,1.2,.61,.18,.066)
+   }
    seated(a,()=>{
    guests.push({a,i,...place})
    worker(a,true,true)
    if(pool){for(const side of [-1,1]){box(mid,.17*side,.5,-.42,.25,.86,.25);box(dark,.17*side,.12,-.36,.26,.17,.4)}return}
    if(running)return
    for(const side of [-1,1]){
-     box(dark,side*.19,.84,-.14,.28,.23,.6)
-     box(mid,side*.19,.53,.12,.24,.55,.23)
-     box(dark,side*.19,.24,.19,.27,.16,.41)
+     box(dark,side*.19,.84,-.135,.28,.23,.615)
+     box(mid,side*.19,.53,.261,.24,.55,.23)
+     box(dark,side*.19,.24,.33,.27,.16,.41)
    }
    })
    if(selected&&!running)cylinder('#a2e7bd',0,.04-y,-.42,.66,.07)
@@ -909,7 +996,7 @@ export function build(stage,labels,choose,fallback,arcade,showScores,brand){
  function gymApproach(s){
    if(s.dining){
      const lane=s.x+(s.x<13.46||s.x>16&&s.x<18.1?-1.33:1.33)
-     return s.z>14?[[lane,11.32,-depth],[lane,s.z,-depth],[s.x,s.z,-depth]]:[[s.x,11.32,-depth],[s.x,s.z,-depth]]
+     return s.z>14?[[lane,11.72,-depth],[lane,s.z,-depth],[s.x,s.z,-depth]]:[[s.x,11.72,-depth],[s.x,s.z,-depth]]
    }
    if(s.lower){
      const path=[[-10.28,11.32,-depth],[-10.28,16.83,-depth]]
@@ -994,7 +1081,7 @@ export function build(stage,labels,choose,fallback,arcade,showScores,brand){
    for(const side of [-1,1]){
      for(const leg of [true,false]){
        const joint=new T.Group()
-       joint.position.set(side*(leg?.18:.39),leg?.87:1.24,0)
+       joint.position.set(side*(leg?.18:.433),leg?.87:1.24,0)
        const segment=(col,y,z,w,h,d)=>{
          const piece=new T.Mesh(unit,new T.MeshStandardMaterial({color:col}))
          piece.scale.set(w,h,d);piece.position.set(0,y,z);piece.castShadow=true;joint.add(piece)
@@ -1002,7 +1089,9 @@ export function build(stage,labels,choose,fallback,arcade,showScores,brand){
        if(leg){
          segment(mid,-.36,0,.26,.72,.28);segment(dark,-.76,.07,.27,.18,.4)
        }else{
-         segment(a.color,-.22,0,.19,.47,.23);segment('#e5a675',-.52,0,.18,.18,.2)
+         const skin=['#f0b685','#d9915d','#ffd2a6'][a.seed%3]
+         segment(a.color,-.19,0,.19,.41,.23)
+         segment(skin,-.42,0,.12,.09,.12);segment(skin,-.52,0,.18,.18,.2)
        }
        limbs.push({joint,side,leg});actor.add(joint)
      }
@@ -1055,8 +1144,13 @@ export function build(stage,labels,choose,fallback,arcade,showScores,brand){
      w.actor.rotation.y=angle+Math.atan2(Math.sin(seg.angle-angle),Math.cos(seg.angle-angle))*standing
      for(const {joint,side,leg} of w.limbs){
        const lift=Math.abs(seg.dy)>1?Math.max(0,side*Math.cos(f*12*Math.PI)):0
-       if(leg)joint.position.y=.87+.2*lift
        joint.rotation.x=leg?side*step*(seg.dy?.34:.56)-(1-standing)*1.23:-side*step*.46-.17
+       if(leg){
+         const pos=w.actor.position,stairs=Math.abs(seg.dy)>1
+         const clearance=stairs||!seg.dy?
+           shoeLift(joint.rotation.x,scale,pos.y-(stairs?0:seg.py),pos.z,Math.cos(seg.angle),stairs):0
+         joint.position.y=.87+Math.max(.2*lift,clearance)
+       }
      }
      return true
    })
@@ -1070,6 +1164,8 @@ export function build(stage,labels,choose,fallback,arcade,showScores,brand){
    const visible=guests.filter(p=>!walks.some(w=>w.key===p.a.key))
    const still=reduced.matches||unfocused||background||fps===15
    const playing=!unfocused&&!background&&(!tea||tea==='games')&&visible.some(p=>p.game)
+   serveBar(t,still||!!tea&&tea!=='cafe'&&tea!=='counter'||closeUp)
+   if(!still&&(tea==='cafe'||tea==='counter'))invalidate()
    relax(visible,t,still,tea,playing)
    if(playing&&tea==='games'&&t-lastScorePaint>=250){showScores();lastScorePaint=t}
    clearTimeout(scoreTimer)
@@ -1149,15 +1245,17 @@ export function build(stage,labels,choose,fallback,arcade,showScores,brand){
    if(t-last+1<1000/fps){invalidate();return}
    pending=false;last=t;stride(t)
    animatePeople(t)
-   const focus={cafe:[15.65,13.27,12.9],lounge:[10.17,20.05,22.45],pool:[-5.72,20.3,13.2]}[tea]
+   const counter=tea==='counter'
+   const focus={counter:[15.7,10.54,5.44],cafe:[15.7,12.77,12.2],lounge:[10.17,20.05,22.45],pool:[-5.72,20.3,13.2]}[tea]
    const lower=tea==='gym'||!!focus
    const scoreSpace=tea==='games'?(innerWidth<=560?116:76):0
-   const w=(focus?Math.max(focus[2],10.6*width/Math.max(1,height-80)):lower?Math.max(23.4,12.8*width/Math.max(1,height-75)):near?Math.max(5.45,4.55*width/Math.max(1,height-50)):closeUp?Math.max(13.9,10.75*width/Math.max(1,height-94)):tea?Math.max(12.2,10.3*width/Math.max(1,height-scoreSpace-90)):Math.max(43,30.8*width/Math.max(1,height-90)))/zoom,h=w*height/width
+   const w=(focus?Math.max(focus[2],(counter?3.55:tea==='cafe'?7.85:10.6)*width/Math.max(1,height-80)):lower?Math.max(23.4,12.8*width/Math.max(1,height-75)):near?Math.max(5.45,4.55*width/Math.max(1,height-50)):closeUp?Math.max(13.9,10.75*width/Math.max(1,height-94)):tea?Math.max(12.2,10.3*width/Math.max(1,height-scoreSpace-90)):Math.max(43,30.8*width/Math.max(1,height-90)))/zoom,h=w*height/width
    Object.assign(camera,{left:-w/2,right:w/2,top:h/2+scoreSpace*w/(2*width),bottom:-h/2+scoreSpace*w/(2*width)})
-   camera.position.set(34*Math.sin(angle),near?68:27.7,34*Math.cos(angle))
+   camera.position.set(34*Math.sin(angle),counter?15:near?68:27.7,34*Math.cos(angle))
    const cx=focus?focus[0]:lower?-.41:near?near.x:closeUp?-2.5:tea?17.17:4.25,cz=focus?focus[1]:lower?12.8:near?near.z:closeUp?-3.65:tea==='games'?5.49:tea?-2.28:8.35
    camera.position.x+=cx;camera.position.z+=cz
-   const centerY=lower?1.24-depth:near||tea||closeUp?1.24:.42
+   camera.near=counter?35.7:.1
+   const centerY=counter?1.59-depth:lower?1.24-depth:near||tea||closeUp?1.24:.42
    camera.position.y+=centerY-1.24
    camera.lookAt(cx,centerY,cz);camera.updateProjectionMatrix()
    const show=Math.sin(angle)>-.04&&Math.cos(angle)>-.04
@@ -1272,15 +1370,16 @@ export function build(stage,labels,choose,fallback,arcade,showScores,brand){
    if(suite!==closeUp||wide!==extend||tea!==pantry){
      tea=pantry
      closeUp=suite;wide=extend
-     homeAngle=suite ? .39 : tea==='games' ? .38 : tea==='gym' ? .25 : tea==='pantry' ? .33 : tea==='pool' ? .58 : tea ? .17 : .25
+     homeAngle=suite ? .39 : tea==='games' ? .38 : tea==='gym' ? .25 : tea==='pantry' ? .33 : tea==='counter' ? .035 : tea==='cafe' ? .095 : tea==='pool' ? .58 : tea ? .17 : .25
      angle=homeAngle;zoom=1
    }
    shadow.scale.set(1.95,1.16,1);shadow.position.set(5,-depth-.66,1.4)
+   librarySign.visible=bookWall.visible=tea!=='cafe'&&tea!=='counter'
    games.visible=tea!=='pantry'
    suiteRoom.visible=true
    front.visible=!closeUp&&tea!=='deskView'
    // Reports should not interrupt a walk or rebuild occupied desks.
-   const id=JSON.stringify([document.documentElement.lang,desks.map(a=>[a.key,a.state,a.slot,a.seat,a.role,a.pinName,a.pinRole,a.tier,a.color,a.jacket]),selected,closeUp,tea])
+   const id=JSON.stringify([document.documentElement.lang,desks.map(a=>[a.key,a.state,a.slot,a.seat,a.activity,a.role,a.pinName,a.pinRole,a.tier,a.color,a.jacket]),selected,closeUp,tea])
    if(id===cache){
      const people=new Map(desks.map(a=>[a.key,a]))
      for(const {el,key,guest} of points){
