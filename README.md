@@ -12,6 +12,14 @@
 
 这是本地签名的预览版，尚未经过 Apple 公证。首次打开时 macOS 可能拦截。请遵循设备的安全要求，不要关闭系统保护。当前安装包不适用于 Intel Mac 或 Windows。
 
+## 在 App 里更新
+
+0.1.0 和 0.1.1 用户请退出旧版，下载一次新版，放回原来的位置并替换旧应用。请保留本机的应用数据。
+
+从 0.1.2 起，默认每天首次打开时检查一次。点菜单栏 **AgentVille → 检查更新…** 可随时检查，也可取消勾选 **每天自动检查更新**。看完更新说明后，点 **升级并重启** 或 **稍后**。升级前请先保存未提交的设置。macOS 可能要求确认替换应用。
+
+检查更新会访问 GitHub 及其下载服务，不上传公司资料、成员或任务记录。App 会验证更新说明和安装包的签名。网络不可用时可继续使用当前版本。
+
 ## 让 AI 帮你接入
 
 可以直接把这句话发给有权操作你电脑的 AI。
@@ -37,6 +45,8 @@
 
 Choose English, then **Connect AI**. Only a company name is required. Copy the universal prompt for an assistant with local access, or choose a Codex project and start a new chat there. Demo data disappears after the first local report. [Instructions for AI assistants](AI_SETUP.md).
 
+Upgrading from 0.1.0 or 0.1.1? Quit and replace the app once. Starting with 0.1.2, use **AgentVille → Check for Updates…** or leave daily checks enabled. Choose **Update and Restart** or **Later**. Checks contact GitHub without sending office data. Both the update feed and the archive must pass signature verification.
+
 ## 开发与许可
 
-[源码运行与构建](docs/开发.md) · [详细接入说明](docs/接入.md) · [MIT 许可](LICENSE) · [Three.js 许可](web/vendor/LICENSE)
+[源码运行与构建](docs/开发.md) · [详细接入说明](docs/接入.md) · [MIT 许可](LICENSE) · [Three.js 许可](web/vendor/LICENSE) · [Sparkle 许可](https://github.com/sparkle-project/Sparkle/blob/2.11.1/LICENSE)

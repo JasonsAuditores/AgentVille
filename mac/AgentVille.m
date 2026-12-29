@@ -1,8 +1,10 @@
+#import "Updates.m"
 #import <Cocoa/Cocoa.h>
 #import <WebKit/WebKit.h>
 #import <UniformTypeIdentifiers/UniformTypeIdentifiers.h>
 
 @interface AgentVille : NSObject <NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandlerWithReply>
+@property(nonatomic,strong) AVUpdates *updates;
 @property(nonatomic,strong) NSWindow *window;
 @property(nonatomic,strong) WKWebView *browser;
 @property(nonatomic,strong) NSTask *server;
@@ -113,6 +115,8 @@
 - (void)menus {
     NSMenu *bar = [NSMenu new];
     NSMenu *app = [[NSMenu alloc] initWithTitle:@"AgentVille"];
+    self.updates = [AVUpdates new];
+    [self.updates installMenu:app];
     [app addItemWithTitle:@"Quit AgentVille" action:@selector(terminate:) keyEquivalent:@"q"];
     NSMenu *edit = [[NSMenu alloc] initWithTitle:@"Edit"];
     [edit addItemWithTitle:@"Undo" action:@selector(undo:) keyEquivalent:@"z"];
@@ -181,6 +185,7 @@
                 [self serviceFailed]; return;
             }
             self.origin = url;
+            [self.updates start:self.window];
             [self.browser loadRequest:[NSURLRequest requestWithURL:url]];
         });
     });
