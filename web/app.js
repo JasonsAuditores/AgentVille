@@ -57,7 +57,7 @@ function avatar(a){
 let data,desks=[],selected='',scene,mode=location.hash==='#ceo'?'suite':'three',busy=false,broken=false,signature
 const via=a=>({outcome:'最后工作汇报',dispatch:'派工摘要',report:a.role==='CEO'?'总控汇报':'成员汇报',previous:'上次可核实汇报',history:'本任务记录',pending:'待确认'})[a.taskSource]||'待确认'
 const brief=a=>a.registration&&a.taskSource==='pending'&&a.state==='working'?'进展待汇报':a.taskSource==='previous'?'上次汇报 · '+a.task:a.state==='working'&&a.progress?'汇报 · '+a.progress:a.taskSource==='report'?'汇报 · '+a.task:a.taskSource==='dispatch'?'派工 · '+a.task:a.task
-const locationOf=a=>a.lounge==='lounge'?(a.activity==='读书'?'阅读客厅 · 读书':'阅读客厅 · 休息'):a.lounge==='cafe'?'Bar · '+a.activity:a.lounge==='pool'?'桌球馆 · 打台球':a.lounge==='executive'?'CEO 办公室 · 沙发休憩':a.lounge==='gym'?'健身房 · '+a.activity:a.lounge==='games'?'游戏室 · '+restLabel(a):a.lounge==='pantry'?'茶水间休憩':isWorking(a)?(a.role==='CEO'?'CEO 独立办公室':'共享工位 '+(a.slot+1)):a.resting&&a.breakChoice?restLabel(a):a.state==='ended'&&a.role!=='CEO'?(a.breakChoice?'当时选择 · '+a.breakChoice:'休息方式未登记'):'未占用工位'
+const locationOf=a=>a.lounge==='lounge'?(a.activity==='读书'?'阅读客厅 · 读书':'阅读客厅 · 休息'):a.lounge==='cafe'?'Bar · '+a.activity:a.lounge==='pool'?'桌球馆 · 打台球':a.lounge==='executive'?'CEO 办公室 · 沙发休憩':a.lounge==='gym'?'健身房 · '+a.activity:a.lounge==='games'?'游戏室 · '+restLabel(a):a.lounge==='pantry'?'茶水间 · '+a.activity:isWorking(a)?(a.role==='CEO'?'CEO 独立办公室':'共享工位 '+(a.slot+1)):a.resting&&a.breakChoice?restLabel(a):a.state==='ended'&&a.role!=='CEO'?(a.breakChoice?'当时选择 · '+a.breakChoice:'休息方式未登记'):'未占用工位'
 const effortNames={none:'关闭',minimal:'最低',low:'低',medium:'中',high:'高',xhigh:'超高',max:'最高',ultra:'极高'}
 const effortOf=a=>english&&a.effort==='none'?'Off':effortNames[a.effort]||'未记录'
 const modelOf=a=>a.model?a.model.replace(/^gpt-/,'GPT-').replace(/-([a-z])/g,(_,s)=>' '+s.toUpperCase()):'模型未记录'
@@ -805,8 +805,8 @@ $('drinks').onclick=()=>{
  $('info').classList.remove('directory')
  $('title').textContent=zh?'Bar · 饮品单':'Bar · Drinks menu'
  $('content').innerHTML='<div class="drinkList">'+(zh?
-   '<p><strong>咖啡与软饮</strong><br>咖啡 · 茶 · 果汁 · 气泡水</p><p><strong>酒精饮料</strong><br>啤酒 · 葡萄酒 · 鸡尾酒</p><p>Barista 在吧台服务。喝咖啡的员工会分坐在茶水间和 Bar。其他饮品按本人登记提供，原有用餐选择也保留。</p>':
-   '<p><strong>Coffee and soft drinks</strong><br>Coffee · Tea · Juice · Sparkling water</p><p><strong>Alcoholic drinks</strong><br>Beer · Wine · Cocktails</p><p>Barista serves the bar. Coffee breaks are shared between the pantry and Bar. Other drinks follow individual choices. Meals are still available.</p>')+'</div>'
+   '<p><strong>咖啡与软饮</strong><br>咖啡 · 茶 · 果汁 · 气泡水</p><p><strong>酒精饮料</strong><br>啤酒 · 葡萄酒 · 鸡尾酒</p><p>Barista 在吧台服务。喝茶或咖啡时，办公室会根据空位安排在茶水间或 Bar，饮品由本人选择。其他饮品按本人登记提供，原有用餐选择也保留。</p>':
+   '<p><strong>Coffee and soft drinks</strong><br>Coffee · Tea · Juice · Sparkling water</p><p><strong>Alcoholic drinks</strong><br>Beer · Wine · Cocktails</p><p>Barista serves the bar. Tea and coffee are served in the pantry and Bar based on available seats. You choose the drink. Other drinks follow individual choices. Meals are still available.</p>')+'</div>'
  $('info').showModal()
 }
 function popup(title,html){$('info').classList.remove('directory');$('title').textContent=tr(title);$('content').innerHTML=markup(html);$('info').showModal()}

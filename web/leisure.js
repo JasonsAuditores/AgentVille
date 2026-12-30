@@ -1,3 +1,4 @@
+import {drinks,glassware} from './bar.js'
 import * as T from './vendor/three.module.min.js'
 
 // Shared batches for hands, props and luminous terminal overlays.
@@ -28,7 +29,7 @@ export function leisure(world,unit,round,paint,tv,depth,arcade){
    part.quaternion.setFromUnitVectors(up,dir);part.updateMatrix();place(0,c)
  }
  const wrist=new T.Vector3(),hand=new T.Vector3(),joint=new T.Vector3(),shoulder=new T.Vector3(),tmp=new T.Matrix4()
- function arm(a,side,x,y,z,skin,working=false,floor=0){
+ function arm(a,side,x,y,z,skin,working=false,floor=0,sip=0){
    hand.set(x,y,z);shoulder.set(.335*side,1.265,.005)
    // Bend the elbow down and out as the cup comes up to the lips.
    joint.lerpVectors(shoulder,hand,.5)
@@ -47,24 +48,26 @@ export function leisure(world,unit,round,paint,tv,depth,arcade){
    if(!working){
      // Keep elbows outside the jacket and forward of chair backs.
      joint.x=side*Math.max(.474,side*joint.x)
-     joint.z=Math.max(.29*smooth((z-.30)/.16),joint.z)
+     joint.z=Math.max((.29+(floor===1.33?.118*smooth((.85-z)/.14):0))*smooth((z-.30)/.16),joint.z)
    }
    link(a.color,shoulder,joint,.185)
-   forearm(a,skin)
+   forearm(a,skin,sip)
  }
- function forearm(a,skin){
+ function forearm(a,skin,sip=0){
      // Project the palm onto the forearm axis. Keep the entire cuff
      // behind its nearest corner, including during diagonal mouse reaches.
      dir.subVectors(hand,joint).normalize()
-     const extent=.09*(Math.abs(dir.x)+Math.abs(dir.z))+.08*Math.abs(dir.y)
+     const c=Math.cos(sip),s=Math.sin(sip)
+     const extent=.09*(Math.abs(dir.x)+Math.abs(dir.z*c+dir.y*s))+.08*Math.abs(dir.y*c-dir.z*s)
      wrist.copy(hand).addScaledVector(dir,-extent-.008)
      link(a.color,joint,wrist,.155,0)
      link(skin,wrist,hand,.105,0)
-     piece(skin,hand.x,hand.y,hand.z,.18,.16,.18)
+     part.position.copy(hand);part.scale.set(.18,.16,.18)
+     part.rotation.set(-sip,0,0);part.updateMatrix();place(0,skin)
  }
  const smooth=x=>T.MathUtils.smoothstep(x,0,1)
  // Illustrative motion only. The cursor never changes the recorded event grid.
- const liquids={'喝茶':'#c48838','喝果汁':'#ff982a','喝气泡水':'#a7e2f2','喝啤酒':'#e3a739','喝葡萄酒':'#9f3553','喝鸡尾酒':'#ef726b'}
+ const vessels=glassware(world)
  const skinOf=a=>['#f0b685','#d9915d','#ffd2a6'][a.seed%3]
  const mix=T.MathUtils.lerp
  function operate({a,desk},time,still){
@@ -244,13 +247,19 @@ export function leisure(world,unit,round,paint,tv,depth,arcade){
      }
    }else{
      const phase=(time+i*2.19+(a.seed%9)*.13)%8.4
-     const lift=still?0:smooth((phase-.4)/1.05)*smooth((4.1-phase)/1.2)
-     const tilt=still?0:smooth((phase-1.34)/.5)*smooth((3.12-phase)/.55)
+     const name=drinks[a.activity]?a.activity:'喝咖啡',cup=drinks[name]
+     const clock=phase/cup.pace
+     const lift=still?0:smooth((clock-.35)/1.16)*smooth((4.28-clock)/1.24)
+     const tilt=still?0:smooth((clock-1.51)/.55)*smooth((3.04-clock)/.52)
      const side=i===1||i===3?-1:1
      const table=i<4||dining
-     const startY=dining?1.255:table?1.374:1.06
-     const cx=side*((dining?0:.265)*(1-lift)+.023*lift),cy=mix(startY,1.446,lift)+.14*Math.sin(lift*Math.PI)
-     const cz=mix(dining?1.03:table?.755:.636,.57,lift)
+     const startY=dining?1.107:table?1.207:.985
+     // Pivot on the near rim (or straw tip) once it reaches the lips.
+     const angle=cup.tip*(.76*smooth((lift-.45)/.55)+.24*tilt),sn=Math.sin(angle),cs=Math.cos(angle)
+     const lip=cup.h+(cup.straw?.073:0),near=cup.straw?.101:name==='喝茶'?.134:cup.r
+     const cx=side*mix(dining?0:.237,.035,lift)
+     const cy=mix(startY,1.49-lip*cs+near*sn,lift)+.14*Math.sin(lift*Math.PI)
+     const cz=mix(dining?1.03:table?.755:.698,.354+near*cs+lip*sn,lift)
      if(executive)arm(a,-side,-side*.307,1.049,.57,skin,false,1.10)
      else{
        // Abstract feed, no real messages. Hold the phone above the tabletop.
@@ -266,22 +275,16 @@ export function leisure(world,unit,round,paint,tv,depth,arcade){
        piece(skin,-side*.098,-.079+.10*scroll,-.081,.097,.086,.063)
        local.copy(base)
      }
-     arm(a,side,cx+side*.24,cy-.008,cz-.012,skin,false,table?1.33:1.08)
-     local.multiply(tmp.makeTranslation(cx,cy,cz)).multiply(tmp.makeRotationX(-.56*tilt))
-     const drink=liquids[a.activity]
-     if(drink){
-       piece(drink,0,0,0,.143,.282,.143,1)
-       piece('#e9f6eb',0,.143,0,.144,.016,.144,1)
-       piece(drink,0,.153,0,.123,.009,.123,1)
-       piece('#dbecdf',0,-.134,0,.145,.022,.145,1)
-       piece(skin,.165*side,0,-.074,.089,.108,.066)
-       return
-     }
-     const glaze=['#faf4db','#ff984b','#51c3b7','#fff5cc'][i%4]
-     piece(glaze,0,0,0,.147,.291,.147,1)
-     piece('#623824',0,.147,0,.119,.009,.119,1)
-     for(const k of [-1,1])piece(glaze,.18*side,k*.085,0,.13,.037,.046)
-     piece(glaze,.234*side,0,0,.042,.182,.046)
+     const gx=side*(cup.grip+.093),gy=cy+cup.y*cs,gz=cz-cup.y*sn
+     arm(a,side,cx+gx,gy,gz,skin,false,table?1.33:1.08,cup.stem?angle:0)
+     vessels.cup(base,name,cx,cy,cz,angle,side,still?0:time)
+     // Fingertips wrap around the handle, stem or glass, never through it.
+     local.multiply(tmp.makeTranslation(cx,cy,cz)).multiply(tmp.makeRotationX(-angle))
+     const reach=cup.handle?.04:cup.stem?.036:cup.grip+.018
+     const tip=cup.handle?cup.grip-.052:cup.stem?-.009:.025
+     for(const j of [-1,0,1])piece(skin,side*(tip+cup.grip+.05)/2,cup.y+j*.036,reach,cup.grip+.05-tip,.031,.031)
+     piece(skin,side*(cup.stem?.046:cup.grip+.035),cup.y,-(cup.handle||cup.stem?reach:reach*.63),cup.stem?.093:.078,.058,.033)
+     if(!cup.handle&&!cup.stem)for(const k of [-1,1])piece(skin,side*(cup.grip+.029),cup.y,k*reach*.72,.047,.082,reach*.52)
    }
  }
  const panels=tv.map((tv,n)=>{
@@ -350,6 +353,7 @@ export function leisure(world,unit,round,paint,tv,depth,arcade){
  }
  })
  return function animate(guests,t,still,room,playing){
+   vessels.begin()
    for(const mesh of props)mesh.count=0
    const players=[0,0]
    for(const p of guests){
@@ -363,6 +367,7 @@ export function leisure(world,unit,round,paint,tv,depth,arcade){
      mesh.visible=mesh.count>0
      if(mesh.visible)mesh.instanceMatrix.needsUpdate=mesh.instanceColor.needsUpdate=true
    }
+   vessels.end()
    panels.forEach((update,i)=>update(players[i],t,still,playing))
  }
 }

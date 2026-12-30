@@ -4,13 +4,18 @@ import {esc} from './language.js'
 const equipment={'读书':[32,33,34,35,36,37],'用餐':[20,24,23,27,21,25,22,26],'打台球':[30,31,38,39],'跑步':[14,15],'举哑铃':[10,11,12,16],'打游戏':[4,5],'喝咖啡':[0,1,2,3,7,8,9],'健身':[14,10,15,11,12,16]}
 const rooms={'读书':'lounge','用餐':'cafe','打台球':'pool','跑步':'gym','举哑铃':'gym','打游戏':'games','喝咖啡':'pantry','健身':'gym'}
 const counter=equipment['用餐'],pantry=equipment['喝咖啡']
-for(const drink of ['喝茶','喝果汁','喝气泡水','喝啤酒','喝葡萄酒','喝鸡尾酒']){
+for(const drink of ['喝果汁','喝气泡水','喝啤酒','喝葡萄酒','喝鸡尾酒']){
  equipment[drink]=counter
  rooms[drink]='cafe'
 }
-equipment['喝咖啡']=[...pantry,...counter]
+const sharedSeats=[...pantry,...counter]
+for(const drink of ['喝茶','喝咖啡']){
+ equipment[drink]=sharedSeats
+ rooms[drink]='pantry'
+}
+const shared=action=>equipment[action]===sharedSeats
 function freeSeat(action,used){
- if(action!=='喝咖啡')return equipment[action].find(i=>!used.has(i))
+ if(!shared(action))return equipment[action].find(i=>!used.has(i))
  const count=seats=>seats.filter(i=>used.has(i)).length
  const order=count(pantry)<=count(counter)?[pantry,counter]:[counter,pantry]
  return order.flat().find(i=>!used.has(i))
@@ -83,14 +88,14 @@ export function arrangeBreaks(people,now=performance.now(),previous=people){
    delete a.gamePartner;delete a.plan;delete a.lounge;delete a.seat;delete a.activity;delete a.partner;delete a.nextRoomAt
  }
  const idle=people.filter(a=>a.resting).sort((a,b)=>a.last-b.last)
- const used=new Set(),players=[],coffee=[]
+ const used=new Set(),players=[],hotDrinks=[]
  for(const a of idle){
    if(a.role==='CEO'){a.seat=13;a.lounge='executive';a.brief='沙发休憩';continue}
    if(!a.breakChoice)continue
    a.plan=a.breakChoice.split('→')
    const old=recall(a,now)
    a.step=old?.step??0
-   if(a.plan[a.step]==='喝咖啡'){coffee.push({a,old});continue}
+   if(shared(a.plan[a.step])){hotDrinks.push({a,old});continue}
    if(booked(a,a.plan[a.step]))continue
    if(a.plan[a.step]==='打台球'){
      players.push({a,old})
@@ -131,24 +136,31 @@ export function arrangeBreaks(people,now=performance.now(),previous=people){
    const pair=match(free.map(p=>p.a)).map(a=>free.find(p=>p.a===a))
    if(!used.has(seats[0])&&pair.length===2)startMatch(pair,seats)
  }
+ // A new Bar order should use a vacant place before displacing a guest.
+ const held=new Set(hotDrinks.map(({old})=>old?.seat))
+ const barOrder=[...counter.filter(i=>!held.has(i)),...counter.filter(i=>held.has(i))]
  // New specific reservations precede unqualified legacy requests.
  for(const generic of [false,true])for(const a of idle){
    if(!a.plan||a.seat!=null)continue
    const action=a.plan[a.step]
-   if(action==='喝咖啡'||action==='打台球'||booked(a,action))continue
+   if(shared(action)||action==='打台球'||booked(a,action))continue
    if((action==='健身')!==generic)continue
-   const seat=equipment[action].find(i=>!used.has(i))
+   const seats=equipment[action]===counter?barOrder:equipment[action]
+   const seat=seats.find(i=>!used.has(i))
    if(seat==null)continue
    occupy(a,seat,now)
    used.add(seat)
  }
- // Seat Bar-only orders first. Retain existing coffee seats where possible,
+ // Seat Bar-only orders first. Retain existing tea and coffee seats where possible,
  // moving the fewest people needed to rebalance a crowded pantry.
  const open=counter.filter(i=>!used.has(i)).length
- const total=Math.min(coffee.length,pantry.length+open)
- const inPantry=Math.min(total,pantry.length,Math.ceil((counter.length-open+total)/2))
+ const total=Math.min(hotDrinks.length,pantry.length+open)
+ const half=(counter.length-open+total)/2
+ // On a tie keep the extra seat in the room already using it.
+ const preferBar=counter.filter(i=>held.has(i)&&!used.has(i)).length>total-Math.ceil(half)
+ const inPantry=Math.min(total,pantry.length,preferBar?Math.floor(half):Math.ceil(half))
  const quota=[inPantry,total-inPantry]
- for(const resume of [true,false])for(const {a,old} of coffee){
+ for(const resume of [true,false])for(const {a,old} of hotDrinks){
    if(a.seat!=null)continue
    const room=resume?(pantry.includes(old?.seat)?0:1):quota[0]?0:1
    if(!quota[room])continue
@@ -187,7 +199,10 @@ function nextAvailable(a,occupied){
    const step=(a.step+offset)%a.plan.length
    const action=a.plan[step]
    if(action==='打台球'||booked(a,action)||action===a.plan[a.step])continue
-   const seat=counter.includes(a.seat)&&equipment[action]===counter?a.seat:freeSeat(action,occupied)
+   // Switching drinks does not need a free chair, even at full capacity.
+   const keep=(shared(action)&&sharedSeats.includes(a.seat))||
+     (equipment[action]===counter&&counter.includes(a.seat))
+   const seat=keep?a.seat:freeSeat(action,occupied)
    if(seat!=null)return {step,seat}
  }
 }

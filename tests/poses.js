@@ -1,4 +1,5 @@
 import * as T from '../web/vendor/three.module.min.js'
+import {drinks} from '../web/bar.js'
 import {leisure} from '../web/leisure.js'
 import assert from 'node:assert/strict'
 const world=new T.Group(),unit=new T.BoxGeometry(),vec=T.Vector3
@@ -70,7 +71,7 @@ for(const [kind,seats] of Object.entries(kinds))for(const i of seats){
      if(shooting)hit(b[8],head,'cue face')
    }
    if(guest.coffee||guest.executive){
-     const mug=read(world.children[1],0)
+     const mug=read(world.children[4],0)
      hit(mug,head,'mug face')
      hit(mug,b[arms[1]+3],'mug hand')
      if(i<4)hit(b[4],box(0,1.17,.94,1.2,.06,1.2),'phone table')
@@ -91,6 +92,40 @@ for(const [kind,seats] of Object.entries(kinds))for(const i of seats){
      for(const l of [0,1,2,3])for(const r of [0,1,2,3])hit(b[j+l],b[k+r],kind+' opposite arms')
    }
    if(guest.game)for(const j of [1,5])hit(b[j],b[8],'controller sleeve')
+ }
+}
+// Check the actual oriented boxes of the seven drinks through every sip.
+const center=new T.Vector3(),extent=new T.Vector3(),transform=new T.Matrix4()
+for(const m of world.children)m.geometry.computeBoundingBox()
+for(const name of Object.keys(drinks))for(const i of name==='喝咖啡'?[0,1,7,13,20]:name==='喝茶'?[0,1,2,3,7,8,9,20]:[20]){
+ const guest={a:{color:'#348967',seed:0,activity:name},x:0,y:0,z:0,i,angle:0,dining:i===20,executive:i===13}
+ const table=i===20?box(0,.99,1.46,3.76,.15,1.72):i<4?box(0,1.17,.94,1.2,.06,1.2):null
+ for(let frame=0;frame<505;frame++){
+   update([guest],frame*1000/60,false)
+   const b=Array.from({length:world.children[0].count},(_,j)=>read(world.children[0],j))
+   const palm=(i===13?4:7)+3
+   for(let j=palm-2;j<b.length;j++){
+     hit(head,b[j],name+' fingers/head '+j)
+     if(table)hit(table,b[j],name+' arm/table '+j)
+     for(let k=0;k<(i===13?4:7);k++)hit(b[k],b[j],name+' arms '+k+'/'+j)
+   }
+   for(const [n,m] of world.children.slice(4).entries()){
+     m.geometry.boundingBox.getSize(extent)
+     m.geometry.boundingBox.getCenter(center)
+     for(let j=0;j<m.count;j++){
+       const q=read(m,j)
+       m.getMatrixAt(j,transform)
+       q.c.copy(center).applyMatrix4(transform)
+       q.size=q.size.map((v,k)=>v*extent.getComponent(k))
+       const tag=name+' '+n+'-'+j+' '
+       hit(q,head,tag+'head')
+       hit(q,body,tag+'body')
+       if(table)hit(q,table,tag+'table')
+       if(i===20)hit(q,box(0,1.098,1.03,.414,.017,.414),tag+'coaster')
+       for(let k=0;k<=palm;k++)hit(q,b[k],tag+'arm'+k)
+     }
+   }
+   samples++
  }
 }
 console.log(samples,failures)

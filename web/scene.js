@@ -1164,7 +1164,8 @@ export function build(stage,labels,choose,fallback,arcade,showScores,brand){
    const visible=guests.filter(p=>!walks.some(w=>w.key===p.a.key))
    const still=reduced.matches||unfocused||background||fps===15
    const playing=!unfocused&&!background&&(!tea||tea==='games')&&visible.some(p=>p.game)
-   serveBar(t,still||!!tea&&tea!=='cafe'&&tea!=='counter'||closeUp)
+   serveBar(t,still||!!tea&&tea!=='cafe'&&tea!=='counter'||closeUp,
+     visible.filter(p=>p.dining).map(p=>p.a.activity))
    if(!still&&(tea==='cafe'||tea==='counter'))invalidate()
    relax(visible,t,still,tea,playing)
    if(playing&&tea==='games'&&t-lastScorePaint>=250){showScores();lastScorePaint=t}
